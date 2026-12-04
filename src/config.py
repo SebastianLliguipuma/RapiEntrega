@@ -7,8 +7,8 @@ TOKEN_PATH = BASE_DIR / "credenciales" / "token.json"
 REPORTES_DIR = BASE_DIR / "reportes"
 
 # IDs de las carpetas en Google Drive (cópialos de la URL después de /folders/)
-ID_CARPETA_CRUDOS = "Phttps://drive.google.com/drive/folders/15vops9sKUOxSa5MYDMxEeDsp0gIHQ9tl?usp=drive_link"
-ID_CARPETA_LIMPIOS = "https://drive.google.com/drive/folders/1W7FPHletqia-5Scf1qlCmmjc1Og-BeR0?usp=drive_link"
+ID_CARPETA_CRUDOS = "15vops9sKUOxSa5MYDMxEeDsp0gIHQ9tl"
+ID_CARPETA_LIMPIOS = "1W7FPHletqia-5Scf1qlCmmjc1Og-BeR0"
 
 # Nombres exactos de los 4 archivos originales en 01_crudos
 ARCHIVOS_CRUDOS = {
