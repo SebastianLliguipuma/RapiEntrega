@@ -65,6 +65,12 @@ def main():
     if "condicion" in df_clima.columns:
         print("clima.condicion:", df_clima["condicion"].value_counts(dropna=False).to_dict())
 
+    print("\n--- Detalle del salto en tiempo_entrega_min (> 70 min) ---")
+    altos = df_train[df_train["tiempo_entrega_min"] > 70]["tiempo_entrega_min"].sort_values()
+    print(f"Cantidad > 70 min: {len(altos)}")
+    print("Percentiles 95% a 100%:",
+          df_train["tiempo_entrega_min"].quantile([0.95, 0.96, 0.97, 0.98, 0.985, 0.99, 1.0]).round(2).to_dict())
+    print("Primeros 25 valores > 90 min:", altos[altos > 90].head(25).tolist())
 
 if __name__ == "__main__":
     main()
