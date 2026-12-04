@@ -1,0 +1,10 @@
+# Entorno virtual y cachés
+.venv/
+.idea/
+__pycache__/
+*.pyc
+
+# Credenciales privadas de Google Drive
+credenciales/
+*.json
+token.json

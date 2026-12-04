@@ -1,0 +1,19 @@
+from pathlib import Path
+
+# Rutas locales del proyecto
+BASE_DIR = Path(__file__).resolve().parent.parent
+CREDENTIALS_PATH = BASE_DIR / "credenciales" / "credencial.json"
+TOKEN_PATH = BASE_DIR / "credenciales" / "token.json"
+REPORTES_DIR = BASE_DIR / "reportes"
+
+# IDs de las carpetas en Google Drive (cópialos de la URL después de /folders/)
+ID_CARPETA_CRUDOS = "Phttps://drive.google.com/drive/folders/15vops9sKUOxSa5MYDMxEeDsp0gIHQ9tl?usp=drive_link"
+ID_CARPETA_LIMPIOS = "https://drive.google.com/drive/folders/1W7FPHletqia-5Scf1qlCmmjc1Og-BeR0?usp=drive_link"
+
+# Nombres exactos de los 4 archivos originales en 01_crudos
+ARCHIVOS_CRUDOS = {
+    "train": "caso08_delivery_entrenamiento.csv",
+    "nuevos": "caso08_delivery_pedidos_nuevos.csv",
+    "clima": "caso08_delivery_clima_por_hora.csv",
+    "restaurantes": "caso08_delivery_restaurantes.csv",
+}
