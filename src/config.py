@@ -1,4 +1,5 @@
 from pathlib import Path
+from datetime import timedelta, timezone
 
 # Rutas locales del proyecto
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -17,3 +18,15 @@ ARCHIVOS_CRUDOS = {
     "clima": "caso08_delivery_clima_por_hora.csv",
     "restaurantes": "caso08_delivery_restaurantes.csv",
 }
+
+ARCHIVOS_LIMPIOS = {
+    "train": "caso08_delivery_entrenamiento_limpio.csv",
+    "nuevos": "caso08_delivery_pedidos_nuevos_limpio.csv",
+    "clima": "caso08_delivery_clima_por_hora_limpio.csv",
+    "restaurantes": "caso08_delivery_restaurantes_limpio.csv",
+}
+
+# Reglas de limpieza Caso 8
+TZ_ECUADOR = timezone(timedelta(hours=-5))  # UTC-5 fijo (sin dependencia de tzdata en Windows)
+UMBRAL_TIEMPO_MIN_MIN = 0.0
+UMBRAL_TIEMPO_MAX_MIN = 180.0  # Salto real observado: entregas normales <= 113.8 min; reprogramados >= 326.4 min
