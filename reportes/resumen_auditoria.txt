@@ -1,0 +1,34 @@
+======================================================================
+AUDITORÍA DE LIMPIEZA E INTEGRACIÓN - CASO 8 (RAPIENTREGA)
+======================================================================
+
+1. INTEGRACIÓN CON CATÁLOGO DE RESTAURANTES (antes vs después)
+   - TRAIN sin pareja  : 3315 (66.30%) -> 0
+   - NUEVOS sin pareja : 521 (65.12%) -> 0
+   - Discrepancias en tipo_comida vs catálogo -> train: 0 | nuevos: 0
+
+2. AUDITORÍA DE ZONA HORARIA Y CRUCE CON CLIMA (Pregunta 1 y Pregunta 11)
+   [TRAIN] Total=5000 | UTC ('Z')=2562 (51.24%) | Local ('-05:00')=2438 | Otros=0
+     - Cambiaban de día calendario al convertir UTC -> Ecuador: 910
+     - Sin cruce en clima: antes=0 -> después=0
+     - Condición climática equivocada sin corregir TZ: 1039 (20.78% del total | 40.55% de los UTC)
+     - Lluvia (mm) equivocada: 384 | Temperatura (°C) equivocada: 2543
+   [NUEVOS] Total=800 | UTC ('Z')=395 (49.38%) | Local ('-05:00')=405 | Otros=0
+     - Cambiaban de día calendario al convertir UTC -> Ecuador: 124
+     - Sin cruce en clima: antes=0 -> después=0
+     - Condición climática equivocada sin corregir TZ: 166 (20.75% del total | 42.03% de los UTC)
+     - Lluvia (mm) equivocada: 55 | Temperatura (°C) equivocada: 394
+
+3. TIEMPO DE ENTREGA EN TRAIN (antes vs después de filtrar reprogramados > 180 min)
+   - Filas: 5000 -> 4945 (eliminadas: 55 = 1.10%)
+   - Media (min)   : 42.58 -> 36.46
+   - Std (min)     : 62.74 -> 15.62
+   - Mediana (50%) : 34.25 -> 34.00
+   - Percentil 95% : 67.61 -> 65.20
+   - Percentil 99% : 354.29 -> 80.22
+   - Máximo (min)  : 897.30 -> 113.80
+
+4. DISTANCIA_KM FALTANTE (se conserva NaN para imputación dentro de CV en KNIME)
+   - TRAIN limpio  : 137 nulos (2.77%)
+   - NUEVOS limpio : 23 nulos (2.88%)
+======================================================================
