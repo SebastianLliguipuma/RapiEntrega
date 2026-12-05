@@ -6,9 +6,7 @@ from google_auth_oauthlib.flow import InstalledAppFlow
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaIoBaseDownload, MediaIoBaseUpload
 
-from src.config import CREDENTIALS_PATH, TOKEN_PATH
-
-SCOPES = ["https://www.googleapis.com/auth/drive"]
+from src.config import CREDENTIALS_PATH, SCOPES, TOKEN_PATH
 
 
 def conectar_drive():
@@ -20,47 +18,53 @@ def conectar_drive():
         if creds and creds.expired and creds.refresh_token:
             creds.refresh(Request())
         else:
-            if not CREDENTIALS_PATH.exists():
-                raise FileNotFoundError(
-                    f"No se encontró credentials.json en: {CREDENTIALS_PATH}"
-                )
-            flow = InstalledAppFlow.from_client_secrets_file(
-                str(CREDENTIALS_PATH), SCOPES
-            )
+            flow = InstalledAppFlow.from_client_secrets_file(str(CREDENTIALS_PATH), SCOPES)
             creds = flow.run_local_server(port=0)
         TOKEN_PATH.write_text(creds.to_json(), encoding="utf-8")
 
     return build("drive", "v3", credentials=creds)
 
 
-def leer_csv_desde_drive(service, folder_id: str, nombre_archivo: str, **kwargs) -> pd.DataFrame:
+def _buscar_archivo_en_carpeta(service, folder_id: str, nombre_archivo: str):
     query = f"'{folder_id}' in parents and name = '{nombre_archivo}' and trashed = false"
     resultados = service.files().list(q=query, fields="files(id, name)").execute().get("files", [])
-    if not resultados:
+    return resultados[0]["id"] if resultados else None
+
+
+def leer_csv_desde_drive(service, folder_id: str, nombre_archivo: str) -> pd.DataFrame:
+    file_id = _buscar_archivo_en_carpeta(service, folder_id, nombre_archivo)
+    if not file_id:
         raise FileNotFoundError(f"No se encontró '{nombre_archivo}' en la carpeta {folder_id}")
 
-    file_id = resultados[0]["id"]
+    request = service.files().get_media(fileId=file_id)
     buffer = io.BytesIO()
-    downloader = MediaIoBaseDownload(buffer, service.files().get_media(fileId=file_id))
+    downloader = MediaIoBaseDownload(buffer, request)
     done = False
     while not done:
         _, done = downloader.next_chunk()
 
     buffer.seek(0)
-    return pd.read_csv(buffer, **kwargs)
+    return pd.read_csv(buffer)
 
 
-def guardar_csv_en_drive(service, df: pd.DataFrame, folder_id: str, nombre_archivo: str):
-    csv_bytes = df.to_csv(index=False, encoding="utf-8").encode("utf-8")
-    media = MediaIoBaseUpload(io.BytesIO(csv_bytes), mimetype="text/csv", resumable=True)
+def subir_csv_a_drive(service, folder_id: str, nombre_archivo: str, df: pd.DataFrame) -> str:
+    """Sube un DataFrame como CSV a Google Drive. Si ya existe con ese nombre, lo actualiza."""
+    csv_bytes = df.to_csv(index=False).encode("utf-8")
+    media = MediaIoBaseUpload(io.BytesIO(csv_bytes), mimetype="text/csv", resumable=False)
 
-    query = f"'{folder_id}' in parents and name = '{nombre_archivo}' and trashed = false"
-    existentes = service.files().list(q=query, fields="files(id)").execute().get("files", [])
+    file_id_existente = _buscar_archivo_en_carpeta(service, folder_id, nombre_archivo)
+    if file_id_existente:
+        actualizado = service.files().update(
+            fileId=file_id_existente,
+            media_body=media,
+            fields="id, name",
+        ).execute()
+        return f"Actualizado: {actualizado['name']} (id={actualizado['id']})"
 
-    if existentes:
-        service.files().update(fileId=existentes[0]["id"], media_body=media).execute()
-        print(f"[Drive] Actualizado: {nombre_archivo} ({len(df)} filas, {df.shape[1]} columnas)")
-    else:
-        metadata = {"name": nombre_archivo, "parents": [folder_id]}
-        service.files().create(body=metadata, media_body=media, fields="id").execute()
-        print(f"[Drive] Creado: {nombre_archivo} ({len(df)} filas, {df.shape[1]} columnas)")
+    metadata = {"name": nombre_archivo, "parents": [folder_id]}
+    creado = service.files().create(
+        body=metadata,
+        media_body=media,
+        fields="id, name",
+    ).execute()
+    return f"Creado: {creado['name']} (id={creado['id']})"
