@@ -11,10 +11,6 @@ from src.limpieza import limpiar_clima, limpiar_pedidos, limpiar_restaurantes
 
 
 def main():
-    if "1W7FPHletqia-5Scf1qlCmmjc1Og-BeR0" in ID_CARPETA_LIMPIOS:
-        raise ValueError(
-            "Configura primero ID_CARPETA_LIMPIOS en src/config.py (solo el ID de la carpeta 02_limpios)."
-        )
 
     print("1. Conectando con Google Drive...")
     service = conectar_drive()
