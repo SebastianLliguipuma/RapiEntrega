@@ -1,0 +1,98 @@
+===========================================================================
+DIAGNÓSTICO PROFUNDO DE CIERRE DE LIMPIEZA - CASO 8 (RAPIENTREGA)
+===========================================================================
+
+1. AUDITORÍA COMPLETA DE NULOS Y DUPLICADOS (ARCHIVOS LIMPIOS)
+   - TRAIN       : 4945 filas x 13 cols | Duplicados (id_pedido)=0 | Nulos={'distancia_km': 137}
+   - NUEVOS      : 800 filas x 12 cols | Duplicados (id_pedido)=0 | Nulos={'distancia_km': 23}
+   - CLIMA       : 2976 filas x 4 cols | Duplicados (fecha_hora)=0 | Nulos=Ninguno (0)
+   - RESTAURANTES: 150 filas x 5 cols | Duplicados (restaurante_id)=0 | Nulos=Ninguno (0)
+
+2. VALIDACIÓN DE RANGOS Y VALORES IMPOSIBLES
+   [TRAIN]
+     - tiempo_entrega_min     : min=8.00, mediana=34.00, max=113.80 | fuera_rango=(0 bajos, 0 altos)
+     - distancia_km           : min=0.40, mediana=4.65, max=25.00 | fuera_rango=(0 bajos, 0 altos)
+     - num_items              : min=1.00, mediana=3.00, max=11.00 | fuera_rango=(0 bajos, 0 altos)
+     - monto_pedido           : min=4.06, mediana=21.52, max=96.18 | fuera_rango=(0 bajos, 0 altos)
+     - calificacion_repartidor: min=3.30, mediana=4.50, max=5.00 | fuera_rango=(0 bajos, 0 altos)
+   [NUEVOS]
+     - distancia_km           : min=0.40, mediana=4.38, max=20.94 | fuera_rango=(0 bajos, 0 altos)
+     - num_items              : min=1.00, mediana=3.00, max=10.00 | fuera_rango=(0 bajos, 0 altos)
+     - monto_pedido           : min=4.00, mediana=21.94, max=79.52 | fuera_rango=(0 bajos, 0 altos)
+     - calificacion_repartidor: min=3.30, mediana=4.50, max=5.00 | fuera_rango=(0 bajos, 0 altos)
+   [RESTAURANTES]
+     - tiempo_prep_promedio   : min=2.50, mediana=13.45, max=28.90 | fuera_rango=(0 bajos, 0 altos)
+     - calificacion_restaur.  : min=3.60, mediana=4.30, max=5.00 | fuera_rango=(0 bajos, 0 altos)
+   [CLIMA]
+     - lluvia_mm              : min=0.00, mediana=0.00, max=14.40 | fuera_rango=(0 bajos, 0 altos)
+     - temperatura_c          : min=19.60, mediana=26.00, max=32.20 | fuera_rango=(0 bajos, 0 altos)
+     - Coherencia clima       : Despejado con lluvia>0 = 0 | Lluvia con mm<=0 = 2
+
+3. CATEGORÍAS ÚNICAS (CONTROL DE CONSISTENCIA)
+   - train.vehiculo      : {'Moto': 3622, 'Auto': 859, 'Bicicleta': 464}
+   - nuevos.vehiculo     : {'Moto': 553, 'Auto': 158, 'Bicicleta': 89}
+   - train.tipo_comida   : ['Cafetería', 'Chifa', 'Comida típica', 'Hamburguesas', 'Pizza', 'Pollo', 'Postres', 'Sushi']
+   - nuevos.tipo_comida  : ['Cafetería', 'Chifa', 'Comida típica', 'Hamburguesas', 'Pizza', 'Pollo', 'Postres', 'Sushi']
+   - clima.condicion     : {'Despejado': 1993, 'Nublado': 742, 'Lluvia': 214, 'Lluvia fuerte': 27}
+
+4. INSPECCIÓN DE LAS 40 ZONAS (GUAYAQUIL vs SAMBORONDÓN / DAULE)
+   - Conteo de zonas únicas -> train=40 | nuevos=40 | restaurantes=8 | unión total=42
+   - Zonas en nuevos que no están en train: []
+   - Lista completa de las 42 zonas:
+       01. Acacias
+       02. Alborada
+       03. Barrio del Centenario
+       04. Bastión Popular
+       05. Bellavista
+       06. Belo Horizonte
+       07. Ceibos
+       08. Centro
+       09. Daule - La Joya
+       10. Daule - Villa Club
+       11. Esteros
+       12. Fertisa
+       13. Flor de Bastión
+       14. Garzota
+       15. Guasmo
+       16. Guayacanes
+       17. Kennedy
+       18. La Aurora
+       19. Las Peñas
+       20. Lomas de Urdesa
+       21. Los Olivos
+       22. Mapasingue
+       23. Mi Lote
+       24. Miraflores
+       25. Mucho Lote
+       26. Pascuales
+       27. Prosperina
+       28. Puerto Azul
+       29. Puerto Santa Ana
+       30. Samanes
+       31. Samborondón
+       32. Samborondón - Ciudad Celeste
+       33. Samborondón - Entreríos
+       34. Samborondón - La Puntilla
+       35. Samborondón - Plaza Lagos
+       36. Samborondón - Riberas
+       37. Sauces
+       38. Sur
+       39. Sur - Pradera
+       40. Urdesa
+       41. Vía Samborondón km 10
+       42. Vía a la Costa
+
+   - Zonas detectadas en Samborondón/Daule (10): ['Daule - La Joya', 'Daule - Villa Club', 'La Aurora', 'Samborondón', 'Samborondón - Ciudad Celeste', 'Samborondón - Entreríos', 'Samborondón - La Puntilla', 'Samborondón - Plaza Lagos', 'Samborondón - Riberas', 'Vía Samborondón km 10']
+   - [TRAIN] Pedidos que cruzan el puente (ida o vuelta): 1612 (32.60%)
+   - [NUEVOS] Pedidos que cruzan el puente (ida o vuelta): 245 (30.63%)
+
+5. COBERTURA TEMPORAL, DRIFT Y ENTIDADES NUEVAS (TRAIN vs NUEVOS)
+   - Rango fechas TRAIN : 2025-07-01 10:32:00  -->  2025-10-28 23:57:00
+   - Rango fechas NUEVOS: 2025-07-01 12:49:00  -->  2025-10-28 18:53:00
+   - Rango fechas CLIMA : 2025-07-01 00:00  -->  2025-11-01 23:00
+   - Drift distancia_km : TRAIN (media=5.14, med=4.65) vs NUEVOS (media=5.11, med=4.38)
+   - Drift num_items    : TRAIN (media=3.20, med=3.00) vs NUEVOS (media=3.22, med=3.00)
+   - Drift monto_pedido : TRAIN (media=24.03, med=21.52) vs NUEVOS (media=24.35, med=21.94)
+   - Alta cardinalidad -> Restaurantes en train=150, en nuevos=150, nunca vistos en train=0
+   - Alta cardinalidad -> Repartidores en train=120, en nuevos=119, nunca vistos en train=0
+===========================================================================
