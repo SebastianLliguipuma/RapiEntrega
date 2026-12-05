@@ -7,6 +7,8 @@ CREDENTIALS_PATH = BASE_DIR / "credenciales" / "credencial.json"
 TOKEN_PATH = BASE_DIR / "credenciales" / "token.json"
 REPORTES_DIR = BASE_DIR / "reportes"
 
+SCOPES = ["https://www.googleapis.com/auth/drive"]
+
 # IDs de las carpetas en Google Drive (cópialos de la URL después de /folders/)
 ID_CARPETA_CRUDOS = "15vops9sKUOxSa5MYDMxEeDsp0gIHQ9tl"
 ID_CARPETA_LIMPIOS = "1W7FPHletqia-5Scf1qlCmmjc1Og-BeR0"
